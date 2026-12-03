@@ -19,33 +19,25 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:gravity="center"
-            android:layout_marginTop="36dp"
-            android:layout_marginBottom="32dp">
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="24dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="✈ Linkage Airlines"
-                android:textSize="36sp"
-                android:textStyle="bold"
-                android:textColor="@color/sky_primary" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="AIRLINES"
-                android:textSize="14sp"
-                android:letterSpacing="0.3"
-                android:textColor="@color/sky_secondary"
-                android:textStyle="bold" />
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="360dp"
+                android:src="@drawable/linkage_logo"
+                android:scaleType="fitCenter"
+                android:layout_marginBottom="4dp"
+                android:contentDescription="Linkage Logo" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/sign_in_subtitle"
                 android:textSize="14sp"
+                android:fontFamily="sans-serif"
                 android:textColor="@color/text_muted"
-                android:layout_marginTop="8dp" />
+                android:layout_marginTop="6dp" />
         </LinearLayout>
 
         <!-- Login Form Card -->

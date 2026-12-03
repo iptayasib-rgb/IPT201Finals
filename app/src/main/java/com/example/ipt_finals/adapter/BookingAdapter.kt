@@ -33,7 +33,7 @@ class BookingAdapter(
             tvPassengerName.text = booking.passengerName
             tvSeatNumber.text = booking.seatNumber
             tvCabinClass.text = booking.cabinClass
-            tvDepartureDate.text = booking.departureDate
+            tvDepartureDate.text = "${booking.departureDate} at ${booking.departureTime}"
             tvTicketPrice.text = booking.price
 
             btnEditBooking.setOnClickListener {

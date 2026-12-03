@@ -20,13 +20,13 @@
             android:orientation="vertical"
             android:layout_centerVertical="true">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="✈ Linkage Airlines"
-                android:textColor="@color/white"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+            <ImageView
+                android:layout_width="190dp"
+                android:layout_height="42dp"
+                android:layout_gravity="start"
+                android:contentDescription="Linkage Logo"
+                android:scaleType="centerCrop"
+                android:src="@drawable/linkage_logo" />
 
             <TextView
                 android:id="@+id/tvUserBadge"
@@ -34,7 +34,9 @@
                 android:layout_height="wrap_content"
                 android:text="passenger@linkage.com"
                 android:textColor="#FFE0B2"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                android:fontFamily="sans-serif-medium"
+                android:layout_marginTop="2dp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -56,10 +58,13 @@
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="52dp"
         app:tabIndicatorColor="@color/sky_primary"
+        app:tabIndicatorHeight="4dp"
         app:tabSelectedTextColor="@color/sky_primary"
         app:tabTextColor="@color/text_secondary"
+        app:tabMode="fixed"
+        app:tabGravity="fill"
         android:background="@color/white"
         android:elevation="2dp" />
 
@@ -126,9 +131,10 @@
                 android:id="@+id/tvEmptyBookings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="No booked flights found.\nTap 'Explore Flights' to book your journey!"
+                android:text="🛫 No booked flights found yet.\n\nTap 'Explore Flights' above to book your journey with Linkage Airlines!"
                 android:textAlignment="center"
                 android:textSize="15sp"
+                android:fontFamily="sans-serif-medium"
                 android:textColor="@color/text_muted"
                 android:padding="32dp"
                 android:visibility="gone" />
