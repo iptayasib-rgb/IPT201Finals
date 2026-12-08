@@ -1,11 +1,11 @@
-# SkyWings Airlines - Technical Project Documentation
+# Linkage Airlines - Technical Project Documentation
 
 ## 1. Project Overview
-- **App Name**: SkyWings Airlines
+- **App Name**: Linkage Airlines
 - **Category**: Airline Booking & Flight Management System
 - **Key Concepts Integrated**:
   - Secure User Authentication (Firebase Auth)
-  - Realtime Database Integration (Firebase Realtime Database)
+  - Cloud Firestore Integration (Firebase Cloud Firestore)
   - Full CRUD Operations (Create, Read, Update, Delete)
   - Modern Mobile UI/UX Design with Custom Branding
 
@@ -14,19 +14,19 @@
 ## 2. Design Choices
 
 ### UI & Aesthetics
-- **Theme Palette**: Deep Navy Sky (`#0D47A1`), Ocean Blue (`#0288D1`), Gold Accent (`#FFB300`), and Ice White Card background (`#FFFFFF`).
+- **Theme Palette**: Deep Sky Orange/Navy (`#E65100`), Clean Card Surfaces (`#FFFFFF`), and Neutral Backgrounds (`#FFF8F6`).
 - **Boarding Pass Card Concept**: Booked flight tickets are styled to mimic digital boarding passes complete with flight numbers, route codes (e.g. `MNL ➔ DPS`), seat assignments, cabin class tags, departure time, and status badges.
 - **Tab Navigation**: Clean separation between **Explore Flights** (catalog discovery) and **My Bookings** (active ticket manager & CRUD hub).
 
 ### Architecture & Engineering
 - **ViewBinding**: Utilized across all activities, viewholders, and dialogs for type-safe view references and clean boilerplate-free code.
-- **Firebase Service Abstraction (`FirebaseManager`)**: Centralized object handling authentication state, Realtime Database listeners, and fallback execution.
+- **Firebase Service Abstraction (`FirebaseManager`)**: Centralized object handling authentication state, Cloud Firestore asynchronous listeners, and fallback execution.
 
 ---
 
-## 3. Data Structure & Database Schema (Tree Tree Model)
+## 3. Data Structure & Database Schema (Tree Model)
 
-### Firebase Realtime Database JSON Tree
+### Cloud Firestore Database JSON Tree
 User data is strictly isolated by authenticated Firebase User ID (`uid`), ensuring user-specific data separation:
 
 ```json
@@ -59,15 +59,15 @@ User data is strictly isolated by authenticated Firebase User ID (`uid`), ensuri
 
 ## 4. Data-Flow Architecture
 
-The following diagram illustrates how data flows from the user interface through the `FirebaseManager` service layer to Firebase Authentication and Realtime Database:
+The following diagram illustrates how data flows from the user interface through the `FirebaseManager` service layer to Firebase Authentication and Cloud Firestore:
 
 ```mermaid
 graph TD
     A[User Action / UI] -->|Sign Up / Login| B[Firebase Auth]
     A -->|Book / Edit / Cancel Flight| C[FirebaseManager Service]
     B -->|Auth Token & UID| C
-    C -->|Push / Set / Remove Value| D[(Firebase Realtime Database)]
-    D -->|Realtime ValueEventListener Snapshots| C
+    C -->|Set / Delete Document| D[(Cloud Firestore)]
+    D -->|Realtime SnapshotListener| C
     C -->|List of Bookings / UI State| A
 ```
 
@@ -78,9 +78,9 @@ graph TD
 | CRUD Operation | Action Trigger | Implementation Details |
 | :--- | :--- | :--- |
 | **CREATE** | Tap **"Book Flight"** on any destination card | Opens `dialog_book_flight.xml`, captures passenger name, seat number, cabin class, departure date & time, saving a new record under `/users/{uid}/bookings`. |
-| **READ** | Tap **"My Bookings"** tab | Listens to `/users/{uid}/bookings` node in real-time (`ValueEventListener`) and populates `rvBookings` with interactive boarding pass cards. |
-| **UPDATE** | Tap **"Edit Ticket"** on a boarding pass | Opens `dialog_edit_booking.xml`, allows modifying passenger name, date, seat, or cabin class, and updates the specific database node. |
-| **DELETE** | Tap **"Cancel Ticket"** on a boarding pass | Displays confirmation dialog; on user confirmation, removes the ticket node from `/users/{uid}/bookings`. |
+| **READ** | Tap **"My Bookings"** tab | Listens to `/users/{uid}/bookings` node in real-time (`addSnapshotListener`) and populates `rvBookings` with interactive boarding pass cards. |
+| **UPDATE** | Tap **"Edit Ticket"** on a boarding pass | Opens `dialog_edit_booking.xml`, allows modifying passenger name, date, seat, or cabin class, and updates the specific document in Firestore. |
+| **DELETE** | Tap **"Cancel Ticket"** on a boarding pass | Displays confirmation dialog; on user confirmation, removes the ticket document from `/users/{uid}/bookings`. |
 
 ---
 
@@ -92,4 +92,4 @@ graph TD
 
 2. **Secure User Data Isolation**:
    - *Challenge*: Ensuring user bookings do not overlap or leak across different accounts.
-   - *Solution*: All database read/write queries dynamically bind to `FirebaseManager.currentUserId`, ensuring paths are scoped exclusively to `/users/{uid}/bookings`.
+   - *Solution*: All Cloud Firestore read/write queries dynamically bind to `FirebaseManager.currentUserId`, ensuring paths are scoped exclusively to `/users/{uid}/bookings`.

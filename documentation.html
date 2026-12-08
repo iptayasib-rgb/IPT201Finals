@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Linkage Airlines - Technical Project Documentation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h1 { color: #E65100; border-bottom: 2px solid #E65100; padding-bottom: 8px; }
+        h2 { color: #F57C00; margin-top: 30px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+        h3 { color: #333; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f5f5f5; color: #E65100; }
+        pre { background: #f8f9fa; padding: 15px; border-radius: 6px; border: 1px solid #e1e4e8; overflow-x: auto; }
+        code { font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size: 14px; }
+        .footer { margin-top: 50px; font-size: 12px; color: #777; text-align: center; border-top: 1px solid #eee; padding-top: 10px; }
+        @media print {
+            body { margin: 20px; max-width: 100%; }
+            pre { white-space: pre-wrap; word-break: break-all; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Linkage Airlines: Technical Project Documentation</h1>
+    <p><strong>System Architecture, Data Model, and Implementation Specification</strong></p>
+
+    <h2>1. Executive Summary</h2>
+    <p><strong>Linkage Airlines</strong> is a mobile airline booking and flight management application developed for Android. The system provides secure user authentication, a flight catalog discovery interface, and a full suite of CRUD (Create, Read, Update, Delete) operations backed by <strong>Firebase Cloud Firestore</strong> and <strong>Firebase Authentication</strong>.</p>
+
+    <h2>2. System Design Choices</h2>
+    <h3>2.1 User Interface & Visual Aesthetics</h3>
+    <ul>
+        <li><strong>Theme Palette</strong>: Designed with an aviation-inspired professional palette featuring Deep Sky Orange/Navy, clean card surfaces, and neutral background tones.</li>
+        <li><strong>Boarding Pass Paradigm</strong>: Booked tickets are formatted to resemble digital boarding passes presenting flight numbers, route codes, passenger names, seat assignments, cabin classes, and confirmation status badges.</li>
+        <li><strong>Navigation Model</strong>: Implements tabbed navigation separating <strong>Explore Flights</strong> (catalog discovery) from <strong>My Bookings</strong> (active ticket management).</li>
+    </ul>
+
+    <h3>2.2 Architecture & Engineering Patterns</h3>
+    <ul>
+        <li><strong>ViewBinding</strong>: Utilized across all activities and dialogs for type-safe view references, eliminating boilerplate code and null-pointer risks.</li>
+        <li><strong>Service Abstraction (<code>FirebaseManager</code>)</strong>: Centralized architecture managing authentication state and Cloud Firestore asynchronous listeners.</li>
+    </ul>
+
+    <h2>3. Authentication & Security Model</h2>
+    <ul>
+        <li><strong>Firebase Authentication</strong>: Handles secure user sign-up and sign-in using email and password credentials.</li>
+        <li><strong>Route Protection (Auth Guard)</strong>: <code>MainActivity</code> enforces an authentication check upon initialization. Unauthenticated sessions are immediately redirected to <code>LoginActivity</code>.</li>
+        <li><strong>Firestore Security Rules</strong>: Database access is secured via user-isolation rules ensuring authenticated users can only read and write their own records:</li>
+    </ul>
+    <pre><code>match /users/{userId}/{document=**} {
+  allow read, write: if request.auth != null && request.auth.uid == userId;
+}</code></pre>
+
+    <h2>4. Data Model & Database Structure (Tree Model)</h2>
+    <p>Data is stored in <strong>Cloud Firestore</strong> utilizing a hierarchical document and collection tree structure. Each authenticated user owns an isolated subcollection of flight bookings.</p>
+    <pre><code>root/
+ └── users/
+      └── {userId} (Firebase Auth UID)
+           └── bookings/
+                └── {bookingId}
+                     ├── bookingId: String
+                     ├── userId: String
+                     ├── flightNumber: String
+                     ├── origin: String
+                     ├── destination: String
+                     ├── departureDate: String
+                     ├── departureTime: String
+                     ├── passengerName: String
+                     ├── seatNumber: String
+                     ├── cabinClass: String
+                     ├── price: String
+                     ├── status: String
+                     └── createdAt: Long</code></pre>
+
+    <h2>5. Data-Flow Architecture</h2>
+    <p>The following sequence outlines system data-flow during application runtime:</p>
+    <ol>
+        <li><strong>Authentication Flow</strong>: User enters credentials in <code>LoginActivity</code> &rarr; <code>FirebaseManager</code> calls Firebase Auth &rarr; Session token and UID are established &rarr; App navigates to <code>MainActivity</code>.</li>
+        <li><strong>Create Flow</strong>: User selects a flight and submits booking details &rarr; <code>FirebaseManager</code> generates a unique document ID in <code>users/{userId}/bookings</code> &rarr; Firestore persists the <code>Booking</code> object.</li>
+        <li><strong>Read Flow</strong>: <code>MainActivity</code> attaches a realtime snapshot listener to <code>users/{userId}/bookings</code> &rarr; Firestore streams booking updates &rarr; <code>BookingAdapter</code> populates the RecyclerView.</li>
+        <li><strong>Update/Delete Flow</strong>: User edits or cancels a ticket &rarr; <code>FirebaseManager</code> executes <code>.set()</code> or <code>.delete()</code> on the specific Firestore document reference &rarr; UI updates in real-time.</li>
+    </ol>
+
+    <h2>6. CRUD Functionality Specification</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Operation</th>
+                <th>Trigger Action</th>
+                <th>Technical Implementation</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>CREATE</strong></td>
+                <td>Tap "Book Flight" on a destination card</td>
+                <td>Opens booking dialog, captures passenger input, assigns auto-generated document ID, and writes record to <code>users/{userId}/bookings</code>.</td>
+            </tr>
+            <tr>
+                <td><strong>READ</strong></td>
+                <td>Navigate to "My Bookings" tab</td>
+                <td>Attaches a realtime snapshot listener to <code>users/{userId}/bookings</code>, sorting records by timestamp (<code>createdAt</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>UPDATE</strong></td>
+                <td>Tap "Edit Ticket" on a booking card</td>
+                <td>Opens edit dialog, prepopulates current ticket data, and overwrites the document in Firestore upon confirmation.</td>
+            </tr>
+            <tr>
+                <td><strong>DELETE</strong></td>
+                <td>Tap "Cancel Ticket" on a booking card</td>
+                <td>Prompts confirmation dialog and executes <code>.delete()</code> on the target booking document reference.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>Linkage Airlines Technical Documentation &bull; Built with Android & Firebase Cloud Firestore</p>
+    </div>
+
+</body>
+</html>
